@@ -12,7 +12,7 @@ export class Start extends Phaser.Scene {
         this.load.image('background', 'assets/gb.png');
         this.load.spritesheet('character', 'assets/theguy.png', { frameWidth: 320, frameHeight: 320 });
         
-        this.load.image('projectile', 'assets/projectile.png');
+        this.load.image('projectile', 'assets/lasar.png');
         this.load.json('spawns', 'data/spawns.json');
  
         // enemy sprites
@@ -33,7 +33,7 @@ export class Start extends Phaser.Scene {
         this.load.image('yellow_fish', 'assets/yellow_fish.png');
         this.load.image('yellow_worm', 'assets/yellow_worm.png');
         this.N = 4;
-        this.load.image("landscape", "assets/tilesheet.png");
+        this.load.image("landscape", "assets/plchldrtilesheet.png");
         for (var i = 0; i < this.N; ++i)
             this.load.tilemapTiledJSON('tilemap'+i, 'assets/tilemap' + i  + '.tmj');
 
@@ -115,20 +115,32 @@ export class Start extends Phaser.Scene {
                         coin.tint = 0xff0000;
                         this.coins.add(coin);
                     }
-                    if (obj.properties[0].name == "powerup")
-                    {
-                        let powerup = this.physics.add.staticSprite(x + obj.x + 16, y+obj.y-16, obj.properties[0].value);
-                        powerup.powerup_type = obj.properties[0].value;
-                        powerup.setDepth(8);
-                        powerup.setScale(2);
-                        this.powerups.add(powerup);
-                    }
+                    // if (obj.properties[0].name == "powerup")
+                    // {
+                    //     let powerup = this.physics.add.staticSprite(x + obj.x + 16, y+obj.y-16, obj.properties[0].value);
+                    //     powerup.powerup_type = obj.properties[0].value;
+                    //     powerup.setDepth(8);
+                    //     powerup.setScale(2);
+                    //     this.powerups.add(powerup);
+                    // }
                 }
             }
         }
     }
 
     create() {
+        //placeholder sound
+        if (!this.sound.patched)
+        {
+            const realPlay = this.sound.play.bind(this.sound);
+            this.sound.play = (key, config) => this.cache.audio.exists(key) ? realPlay(key, config) : false;
+            this.sound.patched = true;
+        }
+
+
+
+
+
         //makes player animated
         
         if (!this.anims.exists('walk'))
