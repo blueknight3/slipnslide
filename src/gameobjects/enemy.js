@@ -23,6 +23,12 @@ export class Enemy extends Phaser.GameObjects.Sprite {
 
     preUpdate(time, delta)
     {
+        if (!this.scene.player_moving)
+            {
+                this.last_attack += delta;   // attack timer from running while frozen
+                return;
+            }
+
         let dt = delta/1000;
 
         const dx = this.target.x - this.x;

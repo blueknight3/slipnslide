@@ -18,6 +18,8 @@ export class Bullet extends Phaser.GameObjects.Sprite {
         let dt = (time - this.last_time)/1000;
         this.last_time = time;
 
+        if (!this.scene.player_moving) return;
+
         this.x += Math.cos(this.direction)*this.speed*dt;
         this.y += Math.sin(this.direction)*this.speed*dt;
         this.rotation += 15*dt;
