@@ -9,8 +9,8 @@ export class Start extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('background', 'assets/bg.png');
-        this.load.image('character', 'assets/char.png');
+        this.load.image('background', 'assets/gb.png');
+        this.load.spritesheet('character', 'assets/theguy.png', { frameWidth: 320, frameHeight: 320 });
         
         this.load.image('projectile', 'assets/projectile.png');
         this.load.json('spawns', 'data/spawns.json');
@@ -147,8 +147,23 @@ export class Start extends Phaser.Scene {
     }
 
     create() {
+        //makes player animated
         
-        this.player = this.add.sprite(720, 320, 'character');
+        if (!this.anims.exists('walk'))
+        {
+            this.anims.create({
+                key: 'walk',
+                frames: [
+                { key: 'character', frame: 0 },
+                { key: 'character', frame: 1 },
+                { key: 'character', frame: 0 },
+                { key: 'character', frame: 2 }
+                ],
+                frameRate: 8,
+                repeat: -1
+            });
+        }
+        this.player = this.add.sprite(720, 320, 'character', 0);
         this.player.setScale(0.4, 0.4);
         this.player.setDepth(6);
         this.physics.add.existing(this.player);
@@ -286,13 +301,15 @@ export class Start extends Phaser.Scene {
             move.normalize();
             this.player.body.velocity.x = move.x*speed*factor;
             this.player.body.velocity.y = move.y*speed*factor;
+            this.player.anims.play('walk', true);   
         }
         else
         {
             this.player.body.velocity.x = 0;
             this.player.body.velocity.y = 0;
+            this.player.anims.stop();
+            this.player.setFrame(0);
         }
-
         let cx = Math.floor(this.cameras.main.scrollX/960);
         let cy = Math.floor(this.cameras.main.scrollY/960);
         for (let i = 0; i < 4; ++i)
