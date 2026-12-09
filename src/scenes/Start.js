@@ -62,25 +62,7 @@ export class Start extends Phaser.Scene {
 
 
         // sound effects
-        this.load.audio("congratulations_female", "assets/congratulationsf.ogg");
-        this.load.audio("level_up_female", "assets/level_upf.ogg");
-        this.load.audio("target_destroyed_female", "assets/target_destroyedf.ogg");
-        this.load.audio("congratulations_male", "assets/congratulationsm.ogg");
-        this.load.audio("level_up_male", "assets/level_upm.ogg");
-        this.load.audio("target_destroyed_male", "assets/target_destroyedm.ogg");
-        this.load.audio("congratulations_synth", "assets/congratulationss.ogg");
-        this.load.audio("level_up_synth", "assets/level_ups.ogg");
-        this.load.audio("hurt1", "assets/hurt1.ogg");
-        this.load.audio("hurt2", "assets/hurt2.ogg");
-        this.load.audio("hurt3", "assets/hurt3.ogg");
-        this.load.audio("upgrade1", "assets/upgrade1.ogg");
-        this.load.audio("upgrade2", "assets/upgrade2.ogg");
-        this.load.audio("upgrade3", "assets/upgrade3.ogg");
-        this.load.audio("upgrade4", "assets/upgrade4.ogg");
-        this.load.audio("explosion1", "assets/explosion1.ogg");
-        this.load.audio("explosion2", "assets/explosion2.ogg");
-        this.load.audio("explosion3", "assets/explosion3.ogg");
-
+        
         this.load.audio("bg", "assets/bg.ogg");
 
 
@@ -189,8 +171,8 @@ export class Start extends Phaser.Scene {
             }
         }
         
-       // this.newWave();
-        this.spawnBoss();
+        this.newWave();
+       // this.spawnBoss();
         this.player.score = 0;
         this.player.hp = 100;
         this.player.level = 1;
@@ -296,6 +278,7 @@ export class Start extends Phaser.Scene {
         if (this.right.isDown) move.x += 1;
         let factor = 1;
         let speed = this.player.speed + this.player.bonus_speed;
+        this.player_moving = move.length() > 0;
         if (move.length() > 0)
         {
             move.normalize();
