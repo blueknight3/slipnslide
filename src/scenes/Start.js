@@ -63,22 +63,23 @@ export class Start extends Phaser.Scene {
 
         // sound effects
         
-        this.load.audio("bg", "assets/bg.ogg");
+        this.load.audio("bg", "assets/11_19_26 jam (Wow!).m4a");
 
 
     }
 
     makeTilemap(x,y,which)
     {
-        const sides = 30;
-        var background = undefined;
+        const tileSize = which === 2 ? 16 : 32;
+        const sides = which === 2 ? 60 : 30;
+        const spacing = which === 2 ? 1 : 2;
         if (this.tilemaps[x+"_" + y]) return;
         this.tilemaps[x+"_" + y] = true;
-        x = x*sides*32;
-        y = y*sides*32;
-        background = this.add.tilemap('tilemap'+which, 32, 32, sides, sides);
+        x = x*sides*tileSize;
+        y = y*sides*tileSize;
+        const background = this.add.tilemap('tilemap'+which, tileSize, tileSize, sides, sides);
        
-        var tileset = background.addTilesetImage("landscape", "landscape", 32, 32, 0, 2);
+        const tileset = background.addTilesetImage("landscape", "landscape", tileSize, tileSize, 0, spacing);
         var bg = background.createLayer("background", tileset, x, y);
         bg.setDepth(0);
         var layer = background.createLayer("obstacles", tileset, x, y);
@@ -92,18 +93,25 @@ export class Start extends Phaser.Scene {
         let deco = background.createLayer("decoration", tileset, x, y);
         deco.setDepth(3);
 
-        let objmap = this.add.tilemap('objectmap'+which, 32, 32, sides, sides);
-        let objects = objmap.getObjectLayer("Collectibles");
+        let objects = background.getObjectLayer("Collectibles");
+        if (!objects)
+        {
+            const objectMapIndex = which % this.M;
+            const objmap = this.add.tilemap('objectmap'+objectMapIndex, 32, 32, 30, 30);
+            objects = objmap.getObjectLayer("Collectibles");
+        }
         if (objects)
         {
             for (var obj of objects.objects)
             {
                 if (obj.properties)
                 {
-                    if (obj.properties[0].name == "value" && obj.properties[0].value)
+                    const valueProperty = obj.properties.find(property => property.name === "value");
+                    const powerupProperty = obj.properties.find(property => property.name === "powerup");
+                    if (valueProperty && valueProperty.value)
                     {
                         let coin = this.physics.add.staticSprite(x+obj.x +16, y+obj.y-16, "coin");
-                        coin.value = Math.min(obj.properties[0].value, 100);
+                        coin.value = Math.min(valueProperty.value, 100);
                         coin.setDepth(8);
                         coin.setScale(1 + coin.value/100);
                         if (coin.value > 25)
@@ -114,14 +122,14 @@ export class Start extends Phaser.Scene {
                         coin.tint = 0xff0000;
                         this.coins.add(coin);
                     }
-                    // if (obj.properties[0].name == "powerup")
-                    // {
-                    //     let powerup = this.physics.add.staticSprite(x + obj.x + 16, y+obj.y-16, obj.properties[0].value);
-                    //     powerup.powerup_type = obj.properties[0].value;
-                    //     powerup.setDepth(8);
-                    //     powerup.setScale(2);
-                    //     this.powerups.add(powerup);
-                    // }
+                    if (powerupProperty)
+                    {
+                        const powerup = this.physics.add.staticSprite(x + obj.x + 16, y + obj.y - 16, powerupProperty.value);
+                        powerup.powerup_type = powerupProperty.value;
+                        powerup.setDepth(8);
+                        powerup.setScale(2);
+                        this.powerups.add(powerup);
+                    }
                 }
             }
         }
@@ -184,7 +192,7 @@ export class Start extends Phaser.Scene {
         }
    */    
         this.level = 1;
-        this.makeTilemap(0, 0, 0);
+        this.makeTilemap(0, 0, 2);
         this.spawnPoints = [];
         this.makeEnemies(this.level);
        // this.spawnBoss();
