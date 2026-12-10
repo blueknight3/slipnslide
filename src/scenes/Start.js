@@ -1,6 +1,5 @@
 import { Bullet } from '../gameobjects/bullet.js';
 import { Enemy } from '../gameobjects/enemy.js';
-import { Boss } from '../gameobjects/boss.js';
 
 export class Start extends Phaser.Scene {
 
@@ -9,7 +8,6 @@ export class Start extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('background', 'assets/gb.png');
         this.load.spritesheet('character', 'assets/theguy.png', { frameWidth: 320, frameHeight: 320 });
         
         this.load.image('projectile', 'assets/lasar.png'); //this probably needs to be changed, it can be much simpler
@@ -18,28 +16,8 @@ export class Start extends Phaser.Scene {
         // enemy sprites
         this.load.image('barnacle', 'assets/barnacle.png');
         this.load.image('bee', 'assets/bee.png');
-        this.load.image('block', 'assets/block.png');
-        this.load.image('blue_fish', 'assets/blue_fish.png');
-        this.load.image('blue_worm', 'assets/blue_worm.png');
-        this.load.image('mean_block', 'assets/enemy.png');
-        this.load.image('fly', 'assets/fly.png');
-        this.load.image('frog', 'assets/frog.png');
-        this.load.image('ladybug', 'assets/ladybug.png');
-        this.load.image('mouse', 'assets/mouse.png');
-        this.load.image('saw', 'assets/saw.png');
-        this.load.image('slime_block', 'assets/slime_block.png');
-        this.load.image('slime_fire', 'assets/slime_fire.png');
-        this.load.image('snail', 'assets/spike_slime.png');
-        this.load.image('yellow_fish', 'assets/yellow_fish.png');
-        this.load.image('yellow_worm', 'assets/yellow_worm.png');
-        this.N = 4;
         this.load.image("landscape", "assets/plchldrtilesheet.png");
-        for (var i = 0; i < this.N; ++i)
-            this.load.tilemapTiledJSON('tilemap'+i, 'assets/tilemap' + i  + '.tmj');
-
-        this.M = 2;
-        for (var i = 0; i < this.M; ++i)
-            this.load.tilemapTiledJSON('objectmap'+i, 'assets/objectmap' + i  + '.tmj');
+        this.load.tilemapTiledJSON('tilemap2', 'assets/tilemap2.tmj');
 
         this.load.image("dot", "assets/dot.png");
 
@@ -53,12 +31,9 @@ export class Start extends Phaser.Scene {
         this.load.image("attackspeed", "assets/attack_speed.png");
 
         // particles
-        this.load.image("fire1", "assets/fire1.png");
         this.load.image("fire2", "assets/fire2.png");
-        this.load.image("star1", "assets/star1.png");
         this.load.image("star2", "assets/star2.png");
         this.load.image("star3", "assets/star3.png");
-        this.load.image("star4", "assets/star4.png");
 
 
         // sound effects
@@ -88,18 +63,10 @@ export class Start extends Phaser.Scene {
         this.physics.add.collider(layer, this.player);
         var paths = background.createLayer("paths", tileset, x, y);
         paths.setDepth(1);
-        this.paths.add(paths);
-        paths.setCollisionBetween(1,1767);
         let deco = background.createLayer("decoration", tileset, x, y);
         deco.setDepth(3);
 
-        let objects = background.getObjectLayer("Collectibles");
-        if (!objects)
-        {
-            const objectMapIndex = which % this.M;
-            const objmap = this.add.tilemap('objectmap'+objectMapIndex, 32, 32, 30, 30);
-            objects = objmap.getObjectLayer("Collectibles");
-        }
+        const objects = background.getObjectLayer("Collectibles");
         if (objects)
         {
             for (var obj of objects.objects)
@@ -172,30 +139,12 @@ export class Start extends Phaser.Scene {
         this.enemy_group = this.add.group("enemies");
         this.coins = this.add.group("coins");
         this.powerups = this.add.group("powerups");
-        this.wave = 1;
-        this.wave_label = this.add.text(640, 100, "", { fontSize: '64px', fill: '#FF0000', align: "center" }).setScrollFactor(0);
-        this.wave_label.setOrigin(0.5, 0.5);
-        this.wave_label.setDepth(10);
-        this.description_label = this.add.text(640, 180, "", { fontSize: '32px', fill: '#FF0000', align: "center" }).setScrollFactor(0);
-        this.description_label.setOrigin(0.5, 0.5);
-        this.description_label.setDepth(10);
         this.sound.play("bg", {loop: true});
         this.tilemaps = {};
-        this.paths = this.add.group("paths");
-/*
-        for (let i = 0; i< 3; i++)
-        {
-            for (let j = 0; j < 3; ++j)
-            {
-                this.makeTilemap(i, j);
-            }
-        }
-   */    
         this.level = 1;
         this.makeTilemap(0, 0, 2);
         this.spawnPoints = [];
         this.makeEnemies(this.level);
-       // this.spawnBoss();
         this.player.score = 0;
         this.player.hp = 100;
         this.player.level = 1;
@@ -212,7 +161,6 @@ export class Start extends Phaser.Scene {
         this.score_label = this.add.text(0, 0, 'Points: ' + this.player.score, { fontSize: '32px', fill: '#000000' }).setScrollFactor(0);
         this.score_label.setDepth(10);
         
-        this.last_time = 0;
         this.player_bullets = this.add.group("player_bullets");
         this.enemy_bullets = this.add.group("enemy_bullets");
 
@@ -221,40 +169,8 @@ export class Start extends Phaser.Scene {
         this.left = this.input.keyboard.addKey("A", false, true);
         this.right = this.input.keyboard.addKey("D", false, true);
 
-        this.cameras.main.setDeadzone(800, 400);
-
-        
     }
 
-    /*
-    newWave()
-    {
-        const spawns = this.cache.json.get("spawns");
-        let idx = Math.floor(Math.random()*spawns.length);
-        const spawn = spawns[idx];
-        this.wave_label.text = "BEWARE the " + spawn.name;
-        this.description_label.text = spawn.description;
-        this.time.delayedCall(5000, () => { this.wave_label.text = "";
-                                            this.description_label.text = ""; });
-        const n = spawn.count*(Math.log(this.wave)*this.wave+1)
-        for (let i = 0; i < n; ++i)
-        {
-            const dist = 1000 + i*200 + Math.random()*500; 
-            const angle = i * 120/spawn.count  + Math.random()*40 - 80;
-            idx = Math.floor(Math.random()*spawn.target.length);
-            const target = spawn.target[idx];
-            const e = new Enemy(this, dist, 0, spawn.sprite, angle, spawn.speed, spawn.attack_rate, spawn.bullet_speed, spawn.damage, this.getTarget(target), this.time.now);
-            e.setScale(0.2);
-            Phaser.Math.RotateAround(e, this.player.x, this.player.y, Phaser.Math.DegToRad(angle));
-            this.enemy_group.add(e);
-            this.physics.add.existing(e);
-            
-        }
-
-        this.time.delayedCall(30000, () => {    this.makeEnemies(level+1);
-                                             this.wave++;});
-    }
-    */
     makeEnemies(count)
     {
         const spawns = this.cache.json.get("spawns");
@@ -279,58 +195,19 @@ export class Start extends Phaser.Scene {
         }
 
     }
-
-
-    spawnBoss()
-    {
-        const e = new Boss(this, 1350, 480, "mean_block", 120, 400, 600, 20, this.time.now);
-        e.setDepth(9);
-        this.wave_label.text = e.name;
-        this.description_label.text = "Good Luck! You will need it.";
-        this.time.delayedCall(5000, () => { this.wave_label.text = "";
-                                            this.description_label.text = ""; });
-        
-        e.setScale(0.1);
-        this.enemy_group.add(e);
-        this.physics.add.existing(e);
-        this.cameras.main.shake(1500, 0.005);
-        this.tweens.add({targets: e, scale: 1.2, duration: 1500});
-    }
-
-
-    getTarget(name)
-    {
-        if (name == "player")
-        {
-            return this.player;
-        }
-        if (name == "random")
-        {
-            return {x: this.player.x + Math.random()*this.game.canvas.width, y: this.player.y + Math.random()*this.game.canvas.height - this.game.canvas.height/2};
-        }
-        if (name == "center")
-        {
-            return {x: this.player.x + this.game.canvas.width/4, y: this.player.y};
-        }
-    }
-
     update(time) {
-        let dt = (time - this.last_time)/1000;
-        this.last_time = time;
-        let attack = false;
         let move = new Phaser.Math.Vector2(0,0);
         if (this.up.isDown) move.y -= 1; 
         if (this.down.isDown) move.y += 1;
         if (this.left.isDown) move.x -= 1;
         if (this.right.isDown) move.x += 1;
-        let factor = 1;
         let speed = this.player.speed + this.player.bonus_speed;
         this.player_moving = move.length() > 0;
         if (move.length() > 0)
         {
             move.normalize();
-            this.player.body.velocity.x = move.x*speed*factor;
-            this.player.body.velocity.y = move.y*speed*factor;
+            this.player.body.velocity.x = move.x*speed;
+            this.player.body.velocity.y = move.y*speed;
             this.player.anims.play('walk', true);   
         }
         else
@@ -356,11 +233,7 @@ export class Start extends Phaser.Scene {
         this.physics.world.overlap(this.player_bullets, this.enemy_group, (b,e) => { 
                                 if (e.takeDamage(this.player.damage)) { 
                                     e.body.enable = false;
-                                    if (this.onEnemyDestroy(e))
-                                    {
-                                        this.scene.stop("Start");
-                                        this.scene.start('YouWin');
-                                    } 
+                                    this.onEnemyDestroy(e);
                                 } 
                                 b.destroy(true); 
                             });
@@ -413,43 +286,6 @@ export class Start extends Phaser.Scene {
         }
     }
 
-    applyPowerup(type)
-    {
-        if (type == "heal")
-        {
-            this.player.hp = Math.min(this.player.hp + 10, 100);
-        }
-        if (type == "speed")
-        {
-            this.player.bonus_speed = 100;
-            // extend duration
-            this.player.bonus_speed_stacks++;
-            this.time.delayedCall(10000, () => { 
-                            this.player.bonus_speed_stacks--;
-                            if (this.player.bonus_speed_stacks == 0)
-                                 this.player.bonus_speed = 0;
-                            });
-        }
-        if (type == "shield")
-        {
-            // extend duration + stack amount
-            this.player.shield += 50;
-            this.player.shield_stacks++;
-            this.time.delayedCall(15000, () => {
-                             this.player.shield_stacks--;
-                             if (this.player.shield_stacks == 0)
-                                 this.player.shield = 0;
-                            });
-        }
-        if (type == "attackspeed")
-        {
-            // stack intensity
-            this.player.attack_speed_bonus *= 0.25;
-            this.time.delayedCall(5000, () => {this.player.attack_speed_bonus *= 4;});
-        }
-
-    }
-
     playerTakeDamage(bullet)
     {
         let damage = bullet.damage;
@@ -493,7 +329,6 @@ export class Start extends Phaser.Scene {
 
     checkLevelUp()
     {
-        let n = this.player.level
         if (this.player.score >= this.threshold(this.player.level))
         {
             this.player.level++;
@@ -572,8 +407,6 @@ export class Start extends Phaser.Scene {
 				enemy.destroy(true);
 			}
 		});
-        if (enemy.isboss) return true;
-        return false;
     }
 
     onPlayerLevelUp(player, level)
