@@ -5,7 +5,7 @@ export class Bullet extends Phaser.GameObjects.Sprite {
          scene.physics.add.existing(this);
          this.direction = Phaser.Math.DegToRad(direction);
          this.setDepth(4);
-         this.setScale(0.6);
+         this.setScale(0.05);
          this.scene = scene;
          this.last_time = this.scene.time.now;
          this.speed = speed;
@@ -22,6 +22,6 @@ export class Bullet extends Phaser.GameObjects.Sprite {
 
         this.x += Math.cos(this.direction)*this.speed*dt;
         this.y += Math.sin(this.direction)*this.speed*dt;
-        this.rotation += 15*dt;
+        this.setAngle(Phaser.Math.RadToDeg(this.direction) + 180); //if we use the current red sprite there shouldnt be
     }
 }
