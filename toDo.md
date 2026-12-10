@@ -6,7 +6,7 @@ need to work on enemies -- after making the map smaller make the enemies spawn i
 Levels need to be implemented and pass on to the next -- win con and how easy it is to lose
 
 add borders to map -- this can possibly be done in tilemaps maybe?
-| in Progress - Riz | ^^^^
+| Borders need to be made in Tiled |
 
 need to fix gameplay mechanic -- at the very least make hit box even smaller and possibly overload the player with projectiles and force them to use slowmo mechanic to avoid and if that isnt enough some sort of power up to dodge the projectiles
 

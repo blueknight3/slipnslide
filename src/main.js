@@ -1,6 +1,7 @@
 import { Start } from './scenes/Start.js';
 import { GameOver } from './scenes/GameOver.js';
 import { YouWin } from './scenes/YouWin.js';
+import { EndLevel } from './scenes/endLevel.js';
 
 const config = {
     type: Phaser.AUTO,
@@ -13,7 +14,7 @@ const config = {
     pixelArt: true,
     physics: {default: "arcade"},
     scene: [
-        Start, GameOver, YouWin
+        Start, GameOver, YouWin, EndLevel
     ],
     scale: {
         mode: Phaser.Scale.FIT,
