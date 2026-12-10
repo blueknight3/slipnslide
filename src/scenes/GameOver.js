@@ -5,14 +5,31 @@ export class GameOver extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('background', 'assets/bg.png');
+        this.load.image('background', 'assets/gb.png');
         
     }
 
     create() {
-        this.background = this.add.sprite(640, 320, 'background');
-        this.add.text(100, 300, 'GAME OVER MAN.', { fontSize: '128px', fill: '#FFF', align: "center" });
-        this.add.text(400, 440, 'GAME OVER', { fontSize: '78px', fill: '#FFF', align: "center" });
+        const centerX = this.cameras.main.centerX;
+        const centerY = this.cameras.main.centerY;
+        this.background = this.add.sprite(centerX, centerY, 'background');
+        this.add.text(centerX, centerY - 90, 'GAME OVER MAN.', {
+            fontSize: '96px',
+            fill: '#FFF',
+            align: 'center'
+        }).setOrigin(0.5);
+        this.add.text(centerX, centerY + 20, 'GAME OVER', {
+            fontSize: '64px',
+            fill: '#FFF',
+            align: 'center'
+        }).setOrigin(0.5);
+        this.add.text(centerX, centerY + 120, 'Press R to restart', {
+            fontSize: '32px',
+            fill: '#FFF',
+            align: 'center'
+        }).setOrigin(0.5);
+
+        this.input.keyboard.once('keydown-R', () => this.scene.start('Start'));
     }
 
 }

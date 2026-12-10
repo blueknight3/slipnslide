@@ -63,22 +63,23 @@ export class Start extends Phaser.Scene {
 
         // sound effects
         
-        this.load.audio("bg", "assets/bg.ogg");
+        this.load.audio("bg", "assets/11_19_26 jam (Wow!).m4a");
 
 
     }
 
     makeTilemap(x,y,which)
     {
-        const sides = 30;
-        var background = undefined;
+        const tileSize = which === 2 ? 16 : 32;
+        const sides = which === 2 ? 60 : 30;
+        const spacing = which === 2 ? 1 : 2;
         if (this.tilemaps[x+"_" + y]) return;
         this.tilemaps[x+"_" + y] = true;
-        x = x*sides*32;
-        y = y*sides*32;
-        background = this.add.tilemap('tilemap'+which, 32, 32, sides, sides);
+        x = x*sides*tileSize;
+        y = y*sides*tileSize;
+        const background = this.add.tilemap('tilemap'+which, tileSize, tileSize, sides, sides);
        
-        var tileset = background.addTilesetImage("landscape", "landscape", 32, 32, 0, 2);
+        const tileset = background.addTilesetImage("landscape", "landscape", tileSize, tileSize, 0, spacing);
         var bg = background.createLayer("background", tileset, x, y);
         bg.setDepth(0);
         var layer = background.createLayer("obstacles", tileset, x, y);
@@ -92,18 +93,25 @@ export class Start extends Phaser.Scene {
         let deco = background.createLayer("decoration", tileset, x, y);
         deco.setDepth(3);
 
-        let objmap = this.add.tilemap('objectmap'+which, 32, 32, sides, sides);
-        let objects = objmap.getObjectLayer("Collectibles");
+        let objects = background.getObjectLayer("Collectibles");
+        if (!objects)
+        {
+            const objectMapIndex = which % this.M;
+            const objmap = this.add.tilemap('objectmap'+objectMapIndex, 32, 32, 30, 30);
+            objects = objmap.getObjectLayer("Collectibles");
+        }
         if (objects)
         {
             for (var obj of objects.objects)
             {
                 if (obj.properties)
                 {
-                    if (obj.properties[0].name == "value" && obj.properties[0].value)
+                    const valueProperty = obj.properties.find(property => property.name === "value");
+                    const powerupProperty = obj.properties.find(property => property.name === "powerup");
+                    if (valueProperty && valueProperty.value)
                     {
                         let coin = this.physics.add.staticSprite(x+obj.x +16, y+obj.y-16, "coin");
-                        coin.value = Math.min(obj.properties[0].value, 100);
+                        coin.value = Math.min(valueProperty.value, 100);
                         coin.setDepth(8);
                         coin.setScale(1 + coin.value/100);
                         if (coin.value > 25)
@@ -114,14 +122,14 @@ export class Start extends Phaser.Scene {
                         coin.tint = 0xff0000;
                         this.coins.add(coin);
                     }
-                    // if (obj.properties[0].name == "powerup")
-                    // {
-                    //     let powerup = this.physics.add.staticSprite(x + obj.x + 16, y+obj.y-16, obj.properties[0].value);
-                    //     powerup.powerup_type = obj.properties[0].value;
-                    //     powerup.setDepth(8);
-                    //     powerup.setScale(2);
-                    //     this.powerups.add(powerup);
-                    // }
+                    if (powerupProperty)
+                    {
+                        const powerup = this.physics.add.staticSprite(x + obj.x + 16, y + obj.y - 16, powerupProperty.value);
+                        powerup.powerup_type = powerupProperty.value;
+                        powerup.setDepth(8);
+                        powerup.setScale(2);
+                        this.powerups.add(powerup);
+                    }
                 }
             }
         }
@@ -160,7 +168,7 @@ export class Start extends Phaser.Scene {
         this.player.setScale(0.5, 0.5);
         this.player.setDepth(6);
         this.physics.add.existing(this.player);
-        this.player.body.setSize(50, 50);
+        this.player.body.setSize(30, 30);
         this.enemy_group = this.add.group("enemies");
         this.coins = this.add.group("coins");
         this.powerups = this.add.group("powerups");
@@ -182,23 +190,24 @@ export class Start extends Phaser.Scene {
                 this.makeTilemap(i, j);
             }
         }
-   */     
-        this.makeTilemap(0, 0, 0);
-        this.newWave();
+   */    
+        this.level = 1;
+        this.makeTilemap(0, 0, 2);
+        this.spawnPoints = [];
+        this.makeEnemies(this.level);
        // this.spawnBoss();
         this.player.score = 0;
         this.player.hp = 100;
         this.player.level = 1;
-        this.player.speed = 100;
+        this.player.speed = 300;
         this.player.bonus_speed = 0;
         this.player.bonus_speed_stacks = 0;
         this.player.bullet_speed = 350;
         this.player.last_attack = 0;
         this.player.shield = 0;
         this.player.shield_stacks = 0;
-        this.player.attack_speed = 3000;
+        this.player.attack_speed = 1000;
         this.player.attack_speed_bonus = 1;
-        this.player.attack_angle = 0;
         this.player.damage = 1;
         this.score_label = this.add.text(0, 0, 'Points: ' + this.player.score, { fontSize: '32px', fill: '#000000' }).setScrollFactor(0);
         this.score_label.setDepth(10);
@@ -217,6 +226,7 @@ export class Start extends Phaser.Scene {
         
     }
 
+    /*
     newWave()
     {
         const spawns = this.cache.json.get("spawns");
@@ -241,9 +251,35 @@ export class Start extends Phaser.Scene {
             
         }
 
-        this.time.delayedCall(30000, () => {    this.newWave();
+        this.time.delayedCall(30000, () => {    this.makeEnemies(level+1);
                                              this.wave++;});
     }
+    */
+    makeEnemies(count)
+    {
+        const spawns = this.cache.json.get("spawns");
+        const spawn = spawns[Math.floor(Math.random()*spawns.length)];
+        const enemyCount = count * spawn.count;
+
+        for (let i = 0; i < enemyCount; ++i)
+        {
+            const min = 20;
+            const max = 700;
+            let x, y;
+            do
+            {
+                x = Math.floor(Math.random() * (max - min + 1)) + min;
+                y = Math.floor(Math.random() * (max - min + 1)) + min;
+            } while (this.spawnPoints.some(([px, py]) => px === x && py === y));
+            this.spawnPoints.push([x, y]);
+            const e = new Enemy(this, x, y, spawn.sprite, spawn.attack_rate, spawn.bullet_speed, spawn.damage);
+            e.spawnPoint = [x, y];
+            e.setScale(0.5);
+            this.enemy_group.add(e);
+        }
+
+    }
+
 
     spawnBoss()
     {
@@ -305,21 +341,21 @@ export class Start extends Phaser.Scene {
             this.player.setFrame(0);
         }
         
-        if (this.player.last_attack + this.player.attack_speed*this.player.attack_speed_bonus < time)
+        if (!this.player_moving && this.player.last_attack + this.player.attack_speed*this.player.attack_speed_bonus < time)
         {
             this.player.last_attack = time;
 
             for (let i = 0; i < 4; i++)
             {
-                let bullet = new Bullet(this, this.player.x, this.player.y, this.player.attack_angle + i*90, this.player.bullet_speed);
+                let bullet = new Bullet(this, this.player.x, this.player.y, i*90, this.player.bullet_speed);
                 this.player_bullets.add(bullet);
             }
-            this.player.attack_angle += 45;
         }       
 
         
         this.physics.world.overlap(this.player_bullets, this.enemy_group, (b,e) => { 
                                 if (e.takeDamage(this.player.damage)) { 
+                                    e.body.enable = false;
                                     if (this.onEnemyDestroy(e))
                                     {
                                         this.scene.stop("Start");
@@ -331,29 +367,10 @@ export class Start extends Phaser.Scene {
         this.physics.world.overlap(this.player, this.enemy_bullets, (p,b) => { this.playerTakeDamage(b); b.destroy(true);});
         this.physics.world.overlap(this.player, this.enemy_group, (p,e) => { 
                                 if (e.invulnerable) return;
-                                e.damage = 10; 
-                                this.playerTakeDamage(e); 
-                                if (e.takeDamage(5)) 
-                                { 
-                                    if (this.onEnemyDestroy(e))
-                                    {
-                                        this.scene.stop("Start");
-                                        this.scene.start('YouWin');
-                                    }
-                                }
-                                else
-                                {
-                                    e.invulnerable = true; 
-                                    const dx = 0.8*(p.x - e.x);
-                                    const dy = 0.8*(p.y - e.y);
-                                    this.tweens.add({
-                                        targets: p,
-                                        x: "+=" + dx,
-                                        y: "+=" + dy,
-                                        duration: 200,
-                                        onComplete: () => {e.invulnerable = false;}
-                                    })
-                                } });
+                                this.playerTakeDamage({ damage: 10 });
+                                e.invulnerable = true;
+                                this.time.delayedCall(1000, () => { if (e.active) e.invulnerable = false; });
+                            });
         this.physics.world.overlap(this.player, this.coins, (p,c) => { 
                c.body.enable = false;
                this.tweens.add({
@@ -382,6 +399,18 @@ export class Start extends Phaser.Scene {
             text += " (Shield: " + this.player.shield + ")";
         }
         this.score_label.text = text;
+
+        if (this.enemy_group.getChildren().length === 0)
+        {
+            if (this.level === 5){
+                this.scene.start('endLevel');
+                return;
+            }
+            this.level++;
+            this.player.attack_speed *= 0.85;
+            this.makeEnemies(this.level);
+            
+        }
     }
 
     applyPowerup(type)
@@ -538,6 +567,8 @@ export class Start extends Phaser.Scene {
 			ease: 'Back.easeIn',
 			onComplete: () => {
 				if (enemy.dot) enemy.dot.destroy(true);
+                if (enemy.spawnPoint)
+                    this.spawnPoints = this.spawnPoints.filter(([x, y]) => x !== enemy.spawnPoint[0] || y !== enemy.spawnPoint[1]);
 				enemy.destroy(true);
 			}
 		});
