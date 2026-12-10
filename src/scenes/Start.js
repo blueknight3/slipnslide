@@ -14,10 +14,11 @@ export class Start extends Phaser.Scene {
         this.load.json('spawns', 'data/spawns.json');
  
         // enemy sprites
-        this.load.image('barnacle', 'assets/barnacle.png');
-        this.load.image('bee', 'assets/bee.png');
+        this.load.image('barnacle', 'assets/1.png');
+        this.load.image('bee', 'assets/2.png');
+        this.load.image('crab', 'assets/3.png');
         this.load.image("landscape", "assets/plchldrtilesheet.png");
-        this.load.tilemapTiledJSON('tilemap2', 'assets/tilemap2.tmj');
+        this.load.tilemapTiledJSON('tilemap', 'assets/tilemap.tmj');
 
         this.load.image("dot", "assets/dot.png");
 
@@ -43,18 +44,17 @@ export class Start extends Phaser.Scene {
 
     }
 
-    makeTilemap(x,y,which)
+    makeTilemap(x, y)
     {
-        const tileSize = which === 2 ? 16 : 32;
-        const sides = which === 2 ? 60 : 30;
-        const spacing = which === 2 ? 1 : 2;
+        const tileSize = 32;
+        const sides = 30;
         if (this.tilemaps[x+"_" + y]) return;
         this.tilemaps[x+"_" + y] = true;
         x = x*sides*tileSize;
         y = y*sides*tileSize;
-        const background = this.add.tilemap('tilemap'+which, tileSize, tileSize, sides, sides);
+        const background = this.add.tilemap('tilemap', tileSize, tileSize, sides, sides);
        
-        const tileset = background.addTilesetImage("landscape", "landscape", tileSize, tileSize, 0, spacing);
+        const tileset = background.addTilesetImage("landscape", "landscape", tileSize, tileSize, 0, 2);
         var bg = background.createLayer("background", tileset, x, y);
         bg.setDepth(0);
         var layer = background.createLayer("obstacles", tileset, x, y);
@@ -110,11 +110,6 @@ export class Start extends Phaser.Scene {
             this.sound.play = (key, config) => this.cache.audio.exists(key) ? realPlay(key, config) : false;
             this.sound.patched = true;
         }
-
-
-
-
-
         //makes player animated
         
         if (!this.anims.exists('walk'))
@@ -142,7 +137,7 @@ export class Start extends Phaser.Scene {
         this.sound.play("bg", {loop: true});
         this.tilemaps = {};
         this.level = 1;
-        this.makeTilemap(0, 0, 2);
+        this.makeTilemap(0, 0);
         this.spawnPoints = [];
         this.makeEnemies(this.level);
         this.player.score = 0;

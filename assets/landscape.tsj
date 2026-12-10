@@ -1,0 +1,14 @@
+{ "columns":57,
+ "image":"..\/..\/CMPM120-activity7\/assets\/tilesheet.png",
+ "imageheight":1052,
+ "imagewidth":1936,
+ "margin":0,
+ "name":"landscape",
+ "spacing":2,
+ "tilecount":1767,
+ "tiledversion":"1.12.2",
+ "tileheight":32,
+ "tilewidth":32,
+ "type":"tileset",
+ "version":"1.10"
+}
