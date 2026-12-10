@@ -12,7 +12,7 @@ export class Start extends Phaser.Scene {
         this.load.image('background', 'assets/gb.png');
         this.load.spritesheet('character', 'assets/theguy.png', { frameWidth: 320, frameHeight: 320 });
         
-        this.load.image('projectile', 'assets/lasar.png');
+        this.load.image('projectile', 'assets/lasar.png'); //this probably needs to be changed, it can be much simpler
         this.load.json('spawns', 'data/spawns.json');
  
         // enemy sprites
@@ -158,9 +158,10 @@ export class Start extends Phaser.Scene {
             });
         }
         this.player = this.add.sprite(720, 320, 'character', 0);
-        this.player.setScale(0.4, 0.4);
+        this.player.setScale(0.5, 0.5);
         this.player.setDepth(6);
         this.physics.add.existing(this.player);
+        this.player.body.setSize(50, 50);
         this.enemy_group = this.add.group("enemies");
         this.coins = this.add.group("coins");
         this.powerups = this.add.group("powerups");
