@@ -68,15 +68,15 @@ export class Start extends Phaser.Scene {
 
     }
 
-    makeTilemap(x,y)
+    makeTilemap(x,y,which)
     {
+        const sides = 30;
         var background = undefined;
         if (this.tilemaps[x+"_" + y]) return;
         this.tilemaps[x+"_" + y] = true;
-        x = x*30*32;
-        y = y*30*32;
-        let which = Phaser.Math.Between(0, this.N-1);
-        background = this.add.tilemap('tilemap'+which, 32, 32, 30, 30);
+        x = x*sides*32;
+        y = y*sides*32;
+        background = this.add.tilemap('tilemap'+which, 32, 32, sides, sides);
        
         var tileset = background.addTilesetImage("landscape", "landscape", 32, 32, 0, 2);
         var bg = background.createLayer("background", tileset, x, y);
@@ -92,8 +92,7 @@ export class Start extends Phaser.Scene {
         let deco = background.createLayer("decoration", tileset, x, y);
         deco.setDepth(3);
 
-        which = Phaser.Math.Between(0, this.M-1);
-        let objmap = this.add.tilemap('objectmap' + which, 32, 32, 30, 30);
+        let objmap = this.add.tilemap('objectmap'+which, 32, 32, sides, sides);
         let objects = objmap.getObjectLayer("Collectibles");
         if (objects)
         {
@@ -175,7 +174,7 @@ export class Start extends Phaser.Scene {
         this.sound.play("bg", {loop: true});
         this.tilemaps = {};
         this.paths = this.add.group("paths");
-
+/*
         for (let i = 0; i< 3; i++)
         {
             for (let j = 0; j < 3; ++j)
@@ -183,7 +182,8 @@ export class Start extends Phaser.Scene {
                 this.makeTilemap(i, j);
             }
         }
-        
+   */     
+        this.makeTilemap(0, 0, 0);
         this.newWave();
        // this.spawnBoss();
         this.player.score = 0;
@@ -211,8 +211,6 @@ export class Start extends Phaser.Scene {
         this.down = this.input.keyboard.addKey("S", false, true);
         this.left = this.input.keyboard.addKey("A", false, true);
         this.right = this.input.keyboard.addKey("D", false, true);
-
-        this.cameras.main.startFollow(this.player, true);
 
         this.cameras.main.setDeadzone(800, 400);
 
@@ -306,12 +304,7 @@ export class Start extends Phaser.Scene {
             this.player.anims.stop();
             this.player.setFrame(0);
         }
-        let cx = Math.floor(this.cameras.main.scrollX/960);
-        let cy = Math.floor(this.cameras.main.scrollY/960);
-        for (let i = 0; i < 4; ++i)
-            for (let j=0; j < 3; ++j)
-                this.makeTilemap(cx+i-1, cy+j-1);
-
+        
         if (this.player.last_attack + this.player.attack_speed*this.player.attack_speed_bonus < time)
         {
             this.player.last_attack = time;
